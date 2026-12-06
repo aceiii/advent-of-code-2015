@@ -54,8 +54,54 @@ def part1(lines):
     return ans
 
 
+cache = {}
+def make_combos(items, target):
+    if target in cache:
+        return cache[target]
+
+    if target == 0:
+        z = tuple(0 for _ in items)
+        return set([z])
+
+    s = set()
+    for idx, item in enumerate(items):
+        if item > target:
+            continue
+
+        n = target - item
+
+        for c in make_combos(items, n):
+            cc = list(c)
+            cc[idx] += 1
+            s.add(tuple(cc))
+
+    cache[target] = s
+    return s
+
+
+def calc_score2(counts, ingredients, names, props):
+    score = []
+    for prop in props:
+        p = 0
+        for idx, name in enumerate(names):
+            p += counts[idx] * ingredients[name][prop]
+        score.append(p)
+
+    score = [max(0, s) for s in score]
+    return prod(score)
+
+
 def part2(lines):
-    pass
+    ingredients = parse(lines)
+    names = list(ingredients.keys())
+    props = list(set([v for k in ingredients.values() for v in k]))
+    props.remove('calories')
+
+    cals = [ingredients[n]['calories'] for n in names]
+    a = make_combos(cals, 500)
+    b = [aa for aa in a if sum(aa) == 100]
+
+    return max(calc_score2(bb, ingredients, names, props) for bb in b)
 
 
 def main():
